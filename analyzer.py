@@ -1,5 +1,8 @@
+import base64
+import io
 import re
 import pandas as pd
+from wordcloud import WordCloud
 
 # Lista simples de palavras comuns em português (stopwords)
 STOPWORDS_PT = {
@@ -44,6 +47,24 @@ def criar_dataframe_palavras(texto: str, ignorar_stopwords: bool = False) -> pd.
 
     df_palavras["tamanho"] = df_palavras["palavra"].str.len()
     return df_palavras
+
+
+def gerar_tag_cloud_base64(df_palavras: pd.DataFrame) -> str | None:
+    """Gera uma nuvem de palavras (PNG em base64) a partir das frequências do DataFrame Pandas."""
+    if df_palavras.empty:
+        return None
+
+    frequencias = df_palavras["palavra"].value_counts().to_dict()
+    nuvem = WordCloud(
+        width=800,
+        height=400,
+        background_color="white",
+    ).generate_from_frequencies(frequencias)
+
+    buffer = io.BytesIO()
+    nuvem.to_image().save(buffer, format="PNG")
+    imagem_base64 = base64.b64encode(buffer.getvalue()).decode("utf-8")
+    return f"data:image/png;base64,{imagem_base64}"
 
 
 def analisar_texto(
@@ -101,4 +122,5 @@ def analisar_texto(
         "estatisticas": estatisticas,
         "palavras_frequentes": frequentes,
         "termo_buscado": termo_buscado,
+        "tag_cloud": gerar_tag_cloud_base64(df_palavras),
     }

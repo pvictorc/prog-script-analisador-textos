@@ -39,3 +39,9 @@ def test_dataframes_pandas():
     assert len(df_linhas) == 3
     assert bool(df_linhas.loc[1, "vazia"]) is True
     assert list(df_palavras["palavra"]) == ["olá", "mundo", "teste"]
+
+
+def test_tag_cloud_gerada():
+    resultado = analisar_texto("Python Pandas nuvem de palavras Python")
+    assert resultado["tag_cloud"] is not None
+    assert resultado["tag_cloud"].startswith("data:image/png;base64,")
