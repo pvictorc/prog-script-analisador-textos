@@ -17,6 +17,8 @@ const statCaracteres = document.getElementById("stat-caracteres");
 const estatisticasExtras = document.getElementById("estatisticas-extras");
 const blocoTermo = document.getElementById("bloco-termo");
 const resultadoTermo = document.getElementById("resultado-termo");
+const blocoTagCloud = document.getElementById("bloco-tag-cloud");
+const imgTagCloud = document.getElementById("img-tag-cloud");
 const tabelaFrequencias = document.getElementById("tabela-frequencias");
 
 // Carrega o conteúdo do arquivo .txt ou .md no campo de texto
@@ -105,6 +107,13 @@ function renderizarResultados(dados) {
       `O termo "${dados.termo_buscado.termo}" apareceu ${dados.termo_buscado.ocorrencias} vez(es)${linhas}.`;
   } else {
     blocoTermo.hidden = true;
+  }
+
+  if (dados.tag_cloud) {
+    imgTagCloud.src = dados.tag_cloud;
+    blocoTagCloud.hidden = false;
+  } else {
+    blocoTagCloud.hidden = true;
   }
 
   tabelaFrequencias.innerHTML = "";

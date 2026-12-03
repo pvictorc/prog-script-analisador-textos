@@ -221,3 +221,10 @@ th {
   background-color: #f8fafc;
   font-weight: 600;
 }
+
+#img-tag-cloud {
+  width: 100%;
+  height: auto;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+}
