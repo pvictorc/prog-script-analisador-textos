@@ -11,17 +11,21 @@ def index():
 
 @app.route("/api/analisar", methods=["POST"])
 def api_analisar():
-    dados = request.get_json()
+    dados = request.get_json(silent=True) or {}
     texto = dados.get("texto", "")
+
+    if not isinstance(texto, str) or not texto.strip():
+        return jsonify({"erro": "Informe um texto válido para análise."}), 400
+
     termo = dados.get("termo", "")
-    ignorar_stopwords = dados.get("ignorar_stopwords", False)
+    ignorar_stopwords = bool(dados.get("ignorar_stopwords", False))
 
     resultado = analisar_texto(
         texto=texto,
-        termo=termo,
+        termo=termo if isinstance(termo, str) else "",
         ignorar_stopwords=ignorar_stopwords,
     )
-    return jsonify(resultado)
+    return jsonify(resultado), 200
 
 
 if __name__ == "__main__":
