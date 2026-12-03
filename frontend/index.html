@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Analisador de Textos</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="container">
+    <header>
+      <h1>Analisador de Textos</h1>
+      <p>Cole um texto abaixo ou carregue um arquivo <strong>.txt</strong> ou <strong>.md</strong> para visualizar as análises.</p>
+    </header>
+
+    <!-- Área de entrada do texto e upload -->
+    <section class="entrada">
+      <label for="texto-entrada">Texto para análise</label>
+      <textarea
+        id="texto-entrada"
+        rows="10"
+        placeholder="Digite ou cole seu texto aqui, ou carregue um arquivo .txt / .md abaixo..."
+      ></textarea>
+
+      <div class="controles">
+        <div class="upload-grupo">
+          <label for="arquivo-input" class="btn-secundario">Carregar arquivo (.txt ou .md)</label>
+          <input type="file" id="arquivo-input" accept=".txt,.md" hidden />
+          <span id="nome-arquivo" class="nome-arquivo">Nenhum arquivo selecionado</span>
+        </div>
+
+        <div class="opcoes">
+          <input
+            type="text"
+            id="termo-busca"
+            placeholder="Buscar termo (opcional)"
+          />
+
+          <label class="checkbox-label">
+            <input type="checkbox" id="ignorar-stopwords" />
+            Ignorar palavras comuns
+          </label>
+        </div>
+      </div>
+
+      <div class="acoes">
+        <button id="btn-analisar" type="button" class="btn-primario">Analisar Texto</button>
+        <button id="btn-limpar" type="button" class="btn-limpar">Limpar</button>
+      </div>
+
+      <p id="mensagem-status" class="mensagem-status" hidden></p>
+    </section>
+
+    <!-- Área de resultados (exibida após clicar em Analisar Texto) -->
+    <section id="resultados" class="resultados" hidden>
+      <h2>Resultados da Análise</h2>
+      <p id="aviso-mock" class="aviso-mock" hidden>
+        Modo de visualização do frontend (backend Pandas ainda não conectado).
+      </p>
+
+      <!-- Cards de estatísticas gerais -->
+      <div class="cards">
+        <div class="card">
+          <span class="card-titulo">Linhas</span>
+          <strong id="stat-linhas">0</strong>
+        </div>
+        <div class="card">
+          <span class="card-titulo">Palavras</span>
+          <strong id="stat-palavras">0</strong>
+        </div>
+        <div class="card">
+          <span class="card-titulo">Palavras Únicas</span>
+          <strong id="stat-unicas">0</strong>
+        </div>
+        <div class="card">
+          <span class="card-titulo">Caracteres</span>
+          <strong id="stat-caracteres">0</strong>
+        </div>
+      </div>
+
+      <!-- Resultado da busca de termo (quando informado) -->
+      <div id="bloco-termo" class="bloco" hidden>
+        <h3>Termo Encontrado</h3>
+        <p id="resultado-termo"></p>
+      </div>
+
+      <!-- Tabela de palavras mais frequentes -->
+      <div class="bloco">
+        <h3>Palavras Mais Frequentes</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Palavra</th>
+              <th>Frequência</th>
+              <th>%</th>
+              <th>Tamanho</th>
+            </tr>
+          </thead>
+          <tbody id="tabela-frequencias"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
