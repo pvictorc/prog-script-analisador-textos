@@ -4,9 +4,7 @@ Aplicação simples em Python (Flask + Pandas) para analisar textos colados ou c
 
 ## Como instalar as dependências
 
-Crie o ambiente virtual e instale os pacotes de `requirements.txt`:
-
-Ou usando `venv` + `pip` padrão do Python:
+### Linux / Mac
 
 ```bash
 python3 -m venv .venv
@@ -14,18 +12,38 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
+### Windows (PowerShell / CMD)
+
+```powershell
+python -m venv .venv
+.venv\Scripts\activate
+pip install -r requirements.txt
+```
+
 ## Como rodar
 
+**Linux / Mac:**
 ```bash
 .venv/bin/python app.py
+```
+
+**Windows:**
+```powershell
+.venv\Scripts\python.exe app.py
 ```
 
 Depois, abra no navegador: `http://localhost:5000`
 
 ## Como rodar os testes
 
+**Linux / Mac:**
 ```bash
 .venv/bin/python -m pytest -v
+```
+
+**Windows:**
+```powershell
+.venv\Scripts\python.exe -m pytest -v
 ```
 
 # Frontend
