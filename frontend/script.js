@@ -21,13 +21,22 @@ const blocoTagCloud = document.getElementById("bloco-tag-cloud");
 const imgTagCloud = document.getElementById("img-tag-cloud");
 const tabelaFrequencias = document.getElementById("tabela-frequencias");
 
-// Carrega o conteúdo do arquivo .txt ou .md no campo de texto
+let arquivoPdfSelecionado = null;
+
+// Carrega o conteúdo do arquivo .txt / .md no campo de texto, ou guarda o .pdf para envio
 arquivoInput.addEventListener("change", (event) => {
   const arquivo = event.target.files[0];
   if (!arquivo) return;
 
   nomeArquivo.textContent = arquivo.name;
 
+  if (arquivo.name.toLowerCase().endsWith(".pdf")) {
+    arquivoPdfSelecionado = arquivo;
+    textoEntrada.value = "";
+    return;
+  }
+
+  arquivoPdfSelecionado = null;
   const leitor = new FileReader();
   leitor.onload = (e) => {
     textoEntrada.value = e.target.result;
@@ -35,11 +44,20 @@ arquivoInput.addEventListener("change", (event) => {
   leitor.readAsText(arquivo, "UTF-8");
 });
 
-// Envia o texto para o backend e exibe o resultado
+// Se o usuário digitar no campo de texto, limpa o PDF selecionado
+textoEntrada.addEventListener("input", () => {
+  if (arquivoPdfSelecionado) {
+    arquivoPdfSelecionado = null;
+    arquivoInput.value = "";
+    nomeArquivo.textContent = "Nenhum arquivo selecionado";
+  }
+});
+
+// Envia o texto (ou PDF) para o backend e exibe o resultado
 btnAnalisar.addEventListener("click", async () => {
   const texto = textoEntrada.value.trim();
 
-  if (!texto) {
+  if (!texto && !arquivoPdfSelecionado) {
     mostrarMensagem("Digite um texto ou carregue um arquivo antes de analisar.");
     secaoResultados.hidden = true;
     return;
@@ -48,15 +66,29 @@ btnAnalisar.addEventListener("click", async () => {
   limparMensagem();
 
   try {
-    const resposta = await fetch("/api/analisar", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        texto: textoEntrada.value,
-        termo: termoBusca.value.trim(),
-        ignorar_stopwords: ignorarStopwords.checked,
-      }),
-    });
+    let resposta;
+
+    if (arquivoPdfSelecionado) {
+      const formData = new FormData();
+      formData.append("arquivo", arquivoPdfSelecionado);
+      formData.append("termo", termoBusca.value.trim());
+      formData.append("ignorar_stopwords", ignorarStopwords.checked ? "true" : "false");
+
+      resposta = await fetch("/api/analisar", {
+        method: "POST",
+        body: formData,
+      });
+    } else {
+      resposta = await fetch("/api/analisar", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          texto: textoEntrada.value,
+          termo: termoBusca.value.trim(),
+          ignorar_stopwords: ignorarStopwords.checked,
+        }),
+      });
+    }
 
     const dados = await resposta.json();
 
@@ -77,6 +109,7 @@ btnAnalisar.addEventListener("click", async () => {
 btnLimpar.addEventListener("click", () => {
   textoEntrada.value = "";
   arquivoInput.value = "";
+  arquivoPdfSelecionado = null;
   termoBusca.value = "";
   ignorarStopwords.checked = false;
   nomeArquivo.textContent = "Nenhum arquivo selecionado";
