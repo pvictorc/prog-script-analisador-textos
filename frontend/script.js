@@ -111,7 +111,7 @@ btnLimpar.addEventListener("click", () => {
   arquivoInput.value = "";
   arquivoPdfSelecionado = null;
   termoBusca.value = "";
-  ignorarStopwords.checked = false;
+  ignorarStopwords.checked = true;
   nomeArquivo.textContent = "Nenhum arquivo selecionado";
   secaoResultados.hidden = true;
   limparMensagem();
