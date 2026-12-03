@@ -33,13 +33,13 @@ arquivoInput.addEventListener("change", (event) => {
 
   if (arquivo.name.toLowerCase().endsWith(".pdf")) {
     arquivoPdfSelecionado = arquivo;
-    iconePdf.hidden = false;
+    iconePdf.classList.add("visivel");
     textoEntrada.value = "";
     return;
   }
 
   arquivoPdfSelecionado = null;
-  iconePdf.hidden = true;
+  iconePdf.classList.remove("visivel");
   const leitor = new FileReader();
   leitor.onload = (e) => {
     textoEntrada.value = e.target.result;
@@ -51,7 +51,7 @@ arquivoInput.addEventListener("change", (event) => {
 textoEntrada.addEventListener("input", () => {
   if (arquivoPdfSelecionado) {
     arquivoPdfSelecionado = null;
-    iconePdf.hidden = true;
+    iconePdf.classList.remove("visivel");
     arquivoInput.value = "";
     nomeArquivo.textContent = "Nenhum arquivo selecionado";
   }
@@ -114,7 +114,7 @@ btnLimpar.addEventListener("click", () => {
   textoEntrada.value = "";
   arquivoInput.value = "";
   arquivoPdfSelecionado = null;
-  iconePdf.hidden = true;
+  iconePdf.classList.remove("visivel");
   termoBusca.value = "";
   ignorarStopwords.checked = true;
   nomeArquivo.textContent = "Nenhum arquivo selecionado";

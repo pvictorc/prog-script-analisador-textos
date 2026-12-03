@@ -72,13 +72,14 @@ textarea {
 }
 
 .icone-pdf {
+  display: none;
   width: 20px;
   height: 20px;
   flex-shrink: 0;
 }
 
-.icone-pdf[hidden] {
-  display: none;
+.icone-pdf.visivel {
+  display: inline-block;
 }
 
 .nome-arquivo {
