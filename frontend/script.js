@@ -1,6 +1,7 @@
 // Elementos da página
 const textoEntrada = document.getElementById("texto-entrada");
 const arquivoInput = document.getElementById("arquivo-input");
+const iconePdf = document.getElementById("icone-pdf");
 const nomeArquivo = document.getElementById("nome-arquivo");
 const termoBusca = document.getElementById("termo-busca");
 const ignorarStopwords = document.getElementById("ignorar-stopwords");
@@ -32,11 +33,13 @@ arquivoInput.addEventListener("change", (event) => {
 
   if (arquivo.name.toLowerCase().endsWith(".pdf")) {
     arquivoPdfSelecionado = arquivo;
+    iconePdf.hidden = false;
     textoEntrada.value = "";
     return;
   }
 
   arquivoPdfSelecionado = null;
+  iconePdf.hidden = true;
   const leitor = new FileReader();
   leitor.onload = (e) => {
     textoEntrada.value = e.target.result;
@@ -48,6 +51,7 @@ arquivoInput.addEventListener("change", (event) => {
 textoEntrada.addEventListener("input", () => {
   if (arquivoPdfSelecionado) {
     arquivoPdfSelecionado = null;
+    iconePdf.hidden = true;
     arquivoInput.value = "";
     nomeArquivo.textContent = "Nenhum arquivo selecionado";
   }
@@ -110,6 +114,7 @@ btnLimpar.addEventListener("click", () => {
   textoEntrada.value = "";
   arquivoInput.value = "";
   arquivoPdfSelecionado = null;
+  iconePdf.hidden = true;
   termoBusca.value = "";
   ignorarStopwords.checked = true;
   nomeArquivo.textContent = "Nenhum arquivo selecionado";
