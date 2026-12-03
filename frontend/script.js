@@ -14,6 +14,7 @@ const statLinhas = document.getElementById("stat-linhas");
 const statPalavras = document.getElementById("stat-palavras");
 const statUnicas = document.getElementById("stat-unicas");
 const statCaracteres = document.getElementById("stat-caracteres");
+const estatisticasExtras = document.getElementById("estatisticas-extras");
 const blocoTermo = document.getElementById("bloco-termo");
 const resultadoTermo = document.getElementById("resultado-termo");
 const tabelaFrequencias = document.getElementById("tabela-frequencias");
@@ -55,11 +56,14 @@ btnAnalisar.addEventListener("click", async () => {
       }),
     });
 
+    const dados = await resposta.json();
+
     if (!resposta.ok) {
-      throw new Error("Erro ao analisar o texto no servidor.");
+      mostrarMensagem(dados.erro || "Erro ao analisar o texto no servidor.");
+      secaoResultados.hidden = true;
+      return;
     }
 
-    const dados = await resposta.json();
     renderizarResultados(dados);
   } catch (erro) {
     mostrarMensagem("Não foi possível conectar ao backend (/api/analisar).");
@@ -84,6 +88,13 @@ function renderizarResultados(dados) {
   statPalavras.textContent = dados.resumo.total_palavras;
   statUnicas.textContent = dados.resumo.palavras_unicas;
   statCaracteres.textContent = dados.resumo.total_caracteres;
+
+  if (dados.estatisticas) {
+    estatisticasExtras.textContent =
+      `Linhas não vazias: ${dados.estatisticas.linhas_nao_vazias} | ` +
+      `Média palavras/linha: ${dados.estatisticas.media_palavras_por_linha} | ` +
+      `Tamanho médio das palavras: ${dados.estatisticas.tamanho_medio_palavra}`;
+  }
 
   if (dados.termo_buscado) {
     blocoTermo.hidden = false;
