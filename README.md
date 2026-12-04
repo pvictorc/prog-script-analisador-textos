@@ -2,8 +2,7 @@
 
 Aplicação simples em Python (Flask + Pandas) para analisar textos colados ou carregados via arquivo `.txt` e `.md`.
 
-# Analisador de Textos
-Integrantes da equipe
+# Integrantes da equipe
 
 PAULO VICTOR REBOUCAS DE CARVALHO
 
