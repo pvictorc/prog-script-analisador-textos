@@ -46,10 +46,10 @@ Depois, abra no navegador: `http://localhost:5000`
 .venv\Scripts\python.exe -m pytest -v
 ```
 
-# Frontend
+# Front-end
 Front mínimo com campo de texto para ser entrado o texto. Permite selecionar um arquivo de texto em `.txt` ou `.md`.
 
-# Backend
+# Back-end
 Serviço em Flask com o endpoint `/api/analisar` que é chamado pelo frontend.
 Utiliza a biblioteca Pandas para facilitar as operações com os dados.
 Sobe por padrão em `localhost:5000`.
