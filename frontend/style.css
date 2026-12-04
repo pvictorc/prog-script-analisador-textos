@@ -99,7 +99,15 @@ button, .btn-secundario {
   transition: background 0.15s, border-color 0.15s, box-shadow 0.15s, transform 0.15s;
 }
 button:hover, .btn-secundario:hover { background: rgba(139, 92, 246, 0.12); border-color: var(--violeta); }
-.btn-secundario { display: inline-flex; align-items: center; gap: 8px; font-weight: 500; }
+.btn-secundario {
+  display: inline-flex; align-items: center; gap: 8px; font-weight: 600;
+  color: var(--violeta-claro);
+  background: color-mix(in srgb, var(--violeta) 10%, transparent);
+  border: 2px solid var(--violeta);
+}
+.btn-secundario:hover {
+  background: color-mix(in srgb, var(--violeta) 20%, transparent);
+}
 .icone-btn { width: 18px; height: 18px; }
 .btn-primario { background: linear-gradient(135deg, #7c3aed, #a855f7); border-color: transparent; color: #fff; font-weight: 600; }
 .btn-primario:hover { background: linear-gradient(135deg, #7c3aed, #a855f7); filter: brightness(1.12); transform: translateY(-1px); box-shadow: 0 6px 20px rgba(139, 92, 246, 0.45); }
