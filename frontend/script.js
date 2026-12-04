@@ -15,16 +15,28 @@ const statLinhas = document.getElementById("stat-linhas");
 const statPalavras = document.getElementById("stat-palavras");
 const statUnicas = document.getElementById("stat-unicas");
 const statCaracteres = document.getElementById("stat-caracteres");
-const estatisticasExtras = document.getElementById("estatisticas-extras");
+
+// Subtextos dos cards de estatística
+const subLinhas = document.getElementById("sub-linhas");
+const subPalavras = document.getElementById("sub-palavras");
+const subUnicas = document.getElementById("sub-unicas");
+const subCaracteres = document.getElementById("sub-caracteres");
 const blocoTermo = document.getElementById("bloco-termo");
 const resultadoTermo = document.getElementById("resultado-termo");
 const blocoTagCloud = document.getElementById("bloco-tag-cloud");
 const imgTagCloud = document.getElementById("img-tag-cloud");
 const tabelaFrequencias = document.getElementById("tabela-frequencias");
 
+const modalNuvem = document.getElementById("modal-nuvem");
+const imgNuvemGrande = document.getElementById("img-nuvem-grande");
+document.getElementById("btn-zoom-nuvem").addEventListener("click", () => {
+  imgNuvemGrande.src = imgTagCloud.src;
+  modalNuvem.showModal();
+});
+modalNuvem.addEventListener("click", () => modalNuvem.close());
+
 let arquivoPdfSelecionado = null;
 
-// Carrega o conteúdo do arquivo .txt / .md no campo de texto, ou guarda o .pdf para envio
 arquivoInput.addEventListener("change", (event) => {
   const arquivo = event.target.files[0];
   if (!arquivo) return;
@@ -47,7 +59,6 @@ arquivoInput.addEventListener("change", (event) => {
   leitor.readAsText(arquivo, "UTF-8");
 });
 
-// Se o usuário digitar no campo de texto, limpa o PDF selecionado
 textoEntrada.addEventListener("input", () => {
   if (arquivoPdfSelecionado) {
     arquivoPdfSelecionado = null;
@@ -57,7 +68,6 @@ textoEntrada.addEventListener("input", () => {
   }
 });
 
-// Envia o texto (ou PDF) para o backend e exibe o resultado
 btnAnalisar.addEventListener("click", async () => {
   const texto = textoEntrada.value.trim();
 
@@ -68,6 +78,9 @@ btnAnalisar.addEventListener("click", async () => {
   }
 
   limparMensagem();
+
+  btnAnalisar.disabled = true;
+  btnAnalisar.textContent = "Analisando...";
 
   try {
     let resposta;
@@ -106,10 +119,12 @@ btnAnalisar.addEventListener("click", async () => {
   } catch (erro) {
     mostrarMensagem("Não foi possível conectar ao backend (/api/analisar).");
     secaoResultados.hidden = true;
+  } finally {
+    btnAnalisar.disabled = false;
+    btnAnalisar.textContent = "Analisar Texto";
   }
 });
 
-// Limpa os campos da tela
 btnLimpar.addEventListener("click", () => {
   textoEntrada.value = "";
   arquivoInput.value = "";
@@ -122,18 +137,26 @@ btnLimpar.addEventListener("click", () => {
   limparMensagem();
 });
 
-// Preenche a tela com o JSON retornado pelo backend
 function renderizarResultados(dados) {
   statLinhas.textContent = dados.resumo.total_linhas;
   statPalavras.textContent = dados.resumo.total_palavras;
   statUnicas.textContent = dados.resumo.palavras_unicas;
   statCaracteres.textContent = dados.resumo.total_caracteres;
 
+  subLinhas.textContent = "";
+  subPalavras.textContent = "";
+  subUnicas.textContent = "";
+  subCaracteres.textContent = "";
+
   if (dados.estatisticas) {
-    estatisticasExtras.textContent =
-      `Linhas não vazias: ${dados.estatisticas.linhas_nao_vazias} | ` +
-      `Média palavras/linha: ${dados.estatisticas.media_palavras_por_linha} | ` +
-      `Tamanho médio das palavras: ${dados.estatisticas.tamanho_medio_palavra}`;
+    subLinhas.textContent = `${dados.estatisticas.linhas_nao_vazias} não vazias`;
+    subPalavras.textContent = `média de ${dados.estatisticas.media_palavras_por_linha} por linha`;
+    subCaracteres.textContent = `média de ${dados.estatisticas.tamanho_medio_palavra} por palavra`;
+  }
+
+  if (dados.resumo.total_palavras > 0) {
+    const percentualUnicas = (dados.resumo.palavras_unicas / dados.resumo.total_palavras) * 100;
+    subUnicas.textContent = `${percentualUnicas.toFixed(1)}% do total`;
   }
 
   if (dados.termo_buscado) {
@@ -141,8 +164,11 @@ function renderizarResultados(dados) {
     const linhas = dados.termo_buscado.linhas.length
       ? ` (linhas: ${dados.termo_buscado.linhas.join(", ")})`
       : "";
-    resultadoTermo.textContent =
-      `O termo "${dados.termo_buscado.termo}" apareceu ${dados.termo_buscado.ocorrencias} vez(es)${linhas}.`;
+    const selo = document.createElement("strong");
+    selo.className = "selo";
+    selo.textContent = dados.termo_buscado.ocorrencias;
+    resultadoTermo.textContent = "";
+    resultadoTermo.append(`O termo "${dados.termo_buscado.termo}" apareceu `, selo, ` vez(es)${linhas}.`);
   } else {
     blocoTermo.hidden = true;
   }
@@ -155,18 +181,49 @@ function renderizarResultados(dados) {
   }
 
   tabelaFrequencias.innerHTML = "";
-  dados.palavras_frequentes.forEach((item) => {
+  const lista = dados.palavras_frequentes;
+
+  const maiorPercentual = Math.max(...lista.map((i) => parseFloat(i.percentual) || 0)) || 1;
+
+  lista.forEach((item) => {
+    const percentual = parseFloat(item.percentual) || 0;
+    const largura = (percentual / maiorPercentual) * 100;
+
     const tr = document.createElement("tr");
-    tr.innerHTML = `
-      <td>${item.palavra}</td>
-      <td>${item.frequencia}</td>
-      <td>${item.percentual}%</td>
-      <td>${item.tamanho}</td>
-    `;
+
+    tr.appendChild(criarCelula(item.palavra));
+    tr.appendChild(criarCelula(item.frequencia));
+
+    const tdPercentual = document.createElement("td");
+    const wrapper = document.createElement("div");
+    wrapper.className = "celula-percentual";
+
+    const numero = document.createElement("span");
+    numero.textContent = `${item.percentual}%`;
+
+    const trilho = document.createElement("div");
+    trilho.className = "barra-trilho";
+
+    const preenchimento = document.createElement("div");
+    preenchimento.className = "barra-preenchimento";
+    preenchimento.style.width = `${largura}%`;
+
+    trilho.appendChild(preenchimento);
+    wrapper.appendChild(numero);
+    wrapper.appendChild(trilho);
+    tdPercentual.appendChild(wrapper);
+    tr.appendChild(tdPercentual);
+
     tabelaFrequencias.appendChild(tr);
   });
 
   secaoResultados.hidden = false;
+}
+
+function criarCelula(valor) {
+  const td = document.createElement("td");
+  td.textContent = valor;
+  return td;
 }
 
 function mostrarMensagem(texto) {
