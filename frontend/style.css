@@ -1,7 +1,26 @@
 * { box-sizing: border-box; }
 
-/* Tema preto com violeta. Para trocar a cor de destaque, edite só --violeta */
+/* Tema claro (padrão). Para trocar a cor de destaque, edite --violeta */
 :root {
+  color-scheme: light;
+  --fundo: #f5f6f8;
+  --cartao: #ffffff;
+  --campo: #f8fafc;
+  --borda: #e0e3e7;
+  --texto: #1e293b;
+  --suave: #64748b;
+  --placeholder: #94a3b8;
+  --trilho: #e2e8f0;
+  --violeta: #7c3aed;
+  --violeta-claro: #6d28d9;
+  --verde: #059669;
+  --erro: #dc2626;
+  --brilho: 0 0 0 1px var(--violeta), 0 0 20px rgba(124, 58, 237, 0.16);
+  --luz-fundo: radial-gradient(900px 420px at 85% -80px, rgba(124, 58, 237, 0.08), transparent 70%);
+}
+
+/* Tema preto com violeta (modo dark) */
+:root[data-tema="dark"] {
   color-scheme: dark;
   --fundo: #0b0a14;
   --cartao: #14121f;
@@ -9,10 +28,14 @@
   --borda: #2a2646;
   --texto: #ece9fb;
   --suave: #a29cc4;
+  --placeholder: #6f6a92;
+  --trilho: #26223f;
   --violeta: #8b5cf6;
   --violeta-claro: #c4b5fd;
   --verde: #34d399;
+  --erro: #f87171;
   --brilho: 0 0 0 1px var(--violeta), 0 0 28px rgba(139, 92, 246, 0.28);
+  --luz-fundo: radial-gradient(900px 420px at 85% -80px, rgba(139, 92, 246, 0.22), transparent 70%);
 }
 
 body {
@@ -22,7 +45,7 @@ body {
   color: var(--texto);
   line-height: 1.5;
   /* Luz violeta suave no canto superior direito */
-  background: radial-gradient(900px 420px at 85% -80px, rgba(139, 92, 246, 0.22), transparent 70%) no-repeat, var(--fundo);
+  background: var(--luz-fundo) no-repeat, var(--fundo);
 }
 
 :focus-visible { outline: 2px solid var(--violeta-claro); outline-offset: 2px; }
@@ -32,6 +55,7 @@ body {
 .logo { width: 46px; height: 46px; flex-shrink: 0; filter: drop-shadow(0 0 12px rgba(139, 92, 246, 0.5)); }
 .hero h1 { margin: 0; font-size: clamp(1.7rem, 4vw, 2.5rem); font-weight: 700; letter-spacing: -0.02em; line-height: 1.15; }
 .hero p { margin: 4px 0 0; color: var(--suave); }
+.btn-tema { margin-left: auto; flex-shrink: 0; }
 
 .container { max-width: 1080px; margin: 0 auto; padding: 24px 24px 56px; }
 
@@ -51,7 +75,7 @@ textarea, #termo-busca {
   background: var(--campo); border: 1px solid var(--borda); border-radius: 10px;
 }
 textarea { display: block; padding: 14px; line-height: 1.6; resize: vertical; }
-textarea::placeholder, #termo-busca::placeholder { color: #6f6a92; }
+textarea::placeholder, #termo-busca::placeholder { color: var(--placeholder); }
 textarea:focus, #termo-busca:focus { outline: none; border-color: var(--violeta); }
 
 .upload-grupo, .arquivo-info { display: flex; align-items: center; gap: 10px; }
@@ -82,7 +106,7 @@ button:hover, .btn-secundario:hover { background: rgba(139, 92, 246, 0.12); bord
 .btn-primario:active { transform: none; }
 button:disabled { opacity: 0.6; cursor: wait; transform: none; box-shadow: none; }
 
-.mensagem-status { margin-top: 12px; color: #f87171; font-size: 0.95rem; }
+.mensagem-status { margin-top: 12px; color: var(--erro); font-size: 0.95rem; }
 
 /* Resultados */
 .resultados { margin-top: 36px; }
@@ -124,12 +148,13 @@ tbody tr:last-child td { border-bottom: 0; }
 /* Coluna "%" com barra de progresso (a largura vem do JS) */
 .celula-percentual { display: flex; align-items: center; gap: 10px; }
 .celula-percentual span { min-width: 44px; }
-.barra-trilho { flex: 1; min-width: 60px; height: 8px; background: #26223f; border-radius: 999px; overflow: hidden; }
+.barra-trilho { flex: 1; min-width: 60px; height: 8px; background: var(--trilho); border-radius: 999px; overflow: hidden; }
 .barra-preenchimento { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #7c3aed, #c084fc); }
 
-/* A imagem da nuvem vem com fundo branco; inverter + girar o matiz deixa o fundo escuro e mantém as cores.
-   Se o backend passar a gerar fundo transparente, apague a linha "filter". */
-#img-tag-cloud, #modal-nuvem img { display: block; width: 100%; height: auto; border-radius: 10px; filter: invert(1) hue-rotate(180deg); }
+/* A imagem da nuvem vem com fundo branco; no modo escuro, inverter + girar o matiz deixa o fundo escuro e mantém as cores. */
+#img-tag-cloud, #modal-nuvem img { display: block; width: 100%; height: auto; border-radius: 10px; }
+:root[data-tema="dark"] #img-tag-cloud,
+:root[data-tema="dark"] #modal-nuvem img { filter: invert(1) hue-rotate(180deg); }
 
 /* [NOVO] Botão que envolve a nuvem e janela ampliada */
 .btn-zoom { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; }

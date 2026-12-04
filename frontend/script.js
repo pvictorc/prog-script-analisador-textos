@@ -1,4 +1,5 @@
 // Elementos da página
+const btnTema = document.getElementById("btn-tema");
 const textoEntrada = document.getElementById("texto-entrada");
 const arquivoInput = document.getElementById("arquivo-input");
 const iconePdf = document.getElementById("icone-pdf");
@@ -34,6 +35,26 @@ document.getElementById("btn-zoom-nuvem").addEventListener("click", () => {
   modalNuvem.showModal();
 });
 modalNuvem.addEventListener("click", () => modalNuvem.close());
+
+// Alternância de tema (modo claro como padrão)
+function aplicarTema(tema) {
+  if (tema === "dark") {
+    document.documentElement.setAttribute("data-tema", "dark");
+    btnTema.textContent = "☀️ Modo claro";
+  } else {
+    document.documentElement.removeAttribute("data-tema");
+    btnTema.textContent = "🌙 Modo escuro";
+  }
+}
+
+aplicarTema(localStorage.getItem("tema") === "dark" ? "dark" : "light");
+
+btnTema.addEventListener("click", () => {
+  const estaEscuro = document.documentElement.getAttribute("data-tema") === "dark";
+  const novoTema = estaEscuro ? "light" : "dark";
+  aplicarTema(novoTema);
+  localStorage.setItem("tema", novoTema);
+});
 
 let arquivoPdfSelecionado = null;
 
