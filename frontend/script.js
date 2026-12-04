@@ -3,6 +3,8 @@ const btnTema = document.getElementById("btn-tema");
 const textoEntrada = document.getElementById("texto-entrada");
 const arquivoInput = document.getElementById("arquivo-input");
 const iconePdf = document.getElementById("icone-pdf");
+const iconeTxt = document.getElementById("icone-txt");
+const iconeMd = document.getElementById("icone-md");
 const nomeArquivo = document.getElementById("nome-arquivo");
 const termoBusca = document.getElementById("termo-busca");
 const ignorarStopwords = document.getElementById("ignorar-stopwords");
@@ -58,21 +60,32 @@ btnTema.addEventListener("click", () => {
 
 let arquivoPdfSelecionado = null;
 
+function mostrarIconeArquivo(nome) {
+  iconePdf.classList.remove("visivel");
+  iconeTxt.classList.remove("visivel");
+  iconeMd.classList.remove("visivel");
+
+  if (!nome) return;
+  const lower = nome.toLowerCase();
+  if (lower.endsWith(".pdf")) iconePdf.classList.add("visivel");
+  else if (lower.endsWith(".txt")) iconeTxt.classList.add("visivel");
+  else if (lower.endsWith(".md")) iconeMd.classList.add("visivel");
+}
+
 arquivoInput.addEventListener("change", (event) => {
   const arquivo = event.target.files[0];
   if (!arquivo) return;
 
   nomeArquivo.textContent = arquivo.name;
+  mostrarIconeArquivo(arquivo.name);
 
   if (arquivo.name.toLowerCase().endsWith(".pdf")) {
     arquivoPdfSelecionado = arquivo;
-    iconePdf.classList.add("visivel");
     textoEntrada.value = "";
     return;
   }
 
   arquivoPdfSelecionado = null;
-  iconePdf.classList.remove("visivel");
   const leitor = new FileReader();
   leitor.onload = (e) => {
     textoEntrada.value = e.target.result;
@@ -83,7 +96,7 @@ arquivoInput.addEventListener("change", (event) => {
 textoEntrada.addEventListener("input", () => {
   if (arquivoPdfSelecionado) {
     arquivoPdfSelecionado = null;
-    iconePdf.classList.remove("visivel");
+    mostrarIconeArquivo(null);
     arquivoInput.value = "";
     nomeArquivo.textContent = "Nenhum arquivo selecionado";
   }
@@ -150,7 +163,7 @@ btnLimpar.addEventListener("click", () => {
   textoEntrada.value = "";
   arquivoInput.value = "";
   arquivoPdfSelecionado = null;
-  iconePdf.classList.remove("visivel");
+  mostrarIconeArquivo(null);
   termoBusca.value = "";
   ignorarStopwords.checked = true;
   nomeArquivo.textContent = "Nenhum arquivo selecionado";

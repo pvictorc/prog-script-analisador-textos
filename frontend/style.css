@@ -79,8 +79,8 @@ textarea::placeholder, #termo-busca::placeholder { color: var(--placeholder); }
 textarea:focus, #termo-busca:focus { outline: none; border-color: var(--violeta); }
 
 .upload-grupo, .arquivo-info { display: flex; align-items: center; gap: 10px; }
-.icone-pdf { display: none; width: 20px; height: 20px; }
-.icone-pdf.visivel { display: inline-block; }
+.icone-arquivo { display: none; width: 20px; height: 20px; flex-shrink: 0; }
+.icone-arquivo.visivel { display: inline-block; }
 .nome-arquivo { font-size: 0.9rem; color: var(--suave); }
 
 /* Linha de busca, checkbox e botões */
